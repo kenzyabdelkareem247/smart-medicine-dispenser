@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MedDispenser</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0c10;--s1:#111318;--s2:#181b22;
+  --b1:#1f2330;--b2:#2a2f3e;
+  --tx:#e8ecf4;--mu:#5a6178;
+  --gr:#00d4aa;--bl:#0099ff;
+  --or:#ff8c42;--rd:#ff4466;--em:#ff2255;--pu:#8888ff;
+  --r:12px;--rs:8px;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Syne',sans-serif;background:var(--bg);color:var(--tx);min-height:100vh}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(var(--b1) 1px,transparent 1px),linear-gradient(90deg,var(--b1) 1px,transparent 1px);background-size:48px 48px;opacity:.28;pointer-events:none;z-index:0}
+
+/* ── SCREENS ── */
+.scr{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:100;background:rgba(10,12,16,.97);backdrop-filter:blur(10px)}
+.scr.off{display:none!important}
+.card{background:var(--s1);border:1px solid var(--b2);border-radius:16px;padding:42px 38px;width:min(430px,92vw);box-shadow:0 28px 70px rgba(0,0,0,.55)}
+.chead{display:flex;align-items:center;gap:12px;margin-bottom:26px}
+.cicon{width:38px;height:38px;background:var(--gr);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0}
+.ctitle{font-size:1.1rem;font-weight:800}
+.csub{font-size:.68rem;color:var(--mu);font-family:'DM Mono',monospace;margin-top:1px}
+.note{font-family:'DM Mono',monospace;font-size:.68rem;color:var(--mu);background:var(--s2);border-radius:var(--rs);padding:11px 13px;margin-bottom:18px;line-height:1.75}
+.note b{color:var(--gr)}
+.f{margin-bottom:13px}
+.f label{display:block;font-size:.6rem;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--mu);margin-bottom:4px}
+.f input{width:100%;background:var(--bg);border:1px solid var(--b2);border-radius:var(--rs);padding:9px 12px;color:var(--tx);font-family:'DM Mono',monospace;font-size:.8rem;outline:none;transition:border-color .2s}
+.f input:focus{border-color:var(--gr)}
+.bp{width:100%;padding:11px;background:var(--gr);color:#000;border:none;border-radius:var(--rs);font-family:'Syne',sans-serif;font-weight:800;font-size:.86rem;cursor:pointer;letter-spacing:.04em;transition:opacity .2s,transform .1s;margin-top:4px}
+.bp:hover{opacity:.84;transform:translateY(-1px)}
+.bp:active{transform:none}
+.bp:disabled{opacity:.35;cursor:not-allowed;transform:none}
+.bg{background:var(--s2);color:var(--tx);border:1px solid var(--b2)}
+.bg:hover{opacity:.84}
+.bl{background:none;border:none;cursor:pointer;font-family:'DM Mono',monospace;color:var(--mu);font-size:.65rem;transition:color .2s}
+.bl:hover{color:var(--gr)}
+.rp{display:flex;gap:8px;margin-bottom:18px}
+.ri{flex:1;padding:8px 4px;background:var(--bg);border:1px solid var(--b2);border-radius:var(--rs);text-align:center;font-size:.7rem;font-weight:700;cursor:pointer;transition:all .2s;font-family:'Syne',sans-serif;user-select:none;line-height:1.4}
+.ri.on{border-color:var(--gr);background:rgba(0,212,170,.08);color:var(--gr)}
+.tabs{display:flex;border:1px solid var(--b2);border-radius:var(--rs);overflow:hidden;margin-bottom:18px}
+.tab{flex:1;padding:8px;background:none;border:none;color:var(--mu);font-family:'Syne',sans-serif;font-size:.73rem;font-weight:700;cursor:pointer;transition:background .2s,color .2s;letter-spacing:.04em}
+.tab.on{background:var(--gr);color:#000}
+.aerr{font-size:.68rem;color:var(--rd);font-family:'DM Mono',monospace;text-align:center;min-height:16px;margin-top:8px}
+
+/* ── APP ── */
+#app{position:relative;z-index:1}
+header{display:flex;align-items:center;justify-content:space-between;padding:15px 28px;border-bottom:1px solid var(--b1);backdrop-filter:blur(12px);background:rgba(10,12,16,.82);position:sticky;top:0;z-index:50}
+.hl{display:flex;align-items:center;gap:10px}
+.hic{width:31px;height:31px;background:var(--gr);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.9rem}
+.hn{font-size:.88rem;font-weight:800;letter-spacing:-.02em}
+.hs{font-size:.56rem;color:var(--mu);font-family:'DM Mono',monospace}
+.hr{display:flex;align-items:center;gap:10px}
+.rb{padding:3px 10px;border-radius:999px;font-size:.6rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;font-family:'DM Mono',monospace}
+.rb.caregiver{background:rgba(0,153,255,.1);color:var(--bl);border:1px solid rgba(0,153,255,.22)}
+.rb.doctor{background:rgba(136,136,255,.1);color:var(--pu);border:1px solid rgba(136,136,255,.22)}
+.sp{display:flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;background:var(--s2);border:1px solid var(--b2);font-size:.62rem;font-family:'DM Mono',monospace}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--mu);transition:background .3s;flex-shrink:0}
+.dot.live{background:var(--gr);box-shadow:0 0 5px var(--gr);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.bsm{font-size:.62rem;font-family:'DM Mono',monospace;color:var(--mu);background:none;border:1px solid var(--b2);border-radius:var(--rs);padding:4px 10px;cursor:pointer;transition:color .2s,border-color .2s}
+.bsm:hover{color:var(--rd);border-color:var(--rd)}
+
+main{padding:24px 28px;max-width:1180px;margin:0 auto}
+
+/* STATS */
+.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px;margin-bottom:24px}
+.sc{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);padding:16px;position:relative;overflow:hidden;animation:fu .4s ease both}
+.sc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--cc,var(--gr))}
+@keyframes fu{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.sl{font-size:.58rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--mu);margin-bottom:6px}
+.sv{font-size:1.75rem;font-weight:800;line-height:1;color:var(--cc,var(--gr))}
+.ss{font-size:.6rem;color:var(--mu);font-family:'DM Mono',monospace;margin-top:4px}
+
+/* LIVE */
+.lc{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);padding:18px;margin-bottom:24px;display:flex;align-items:center;gap:16px;animation:fu .4s ease .05s both;flex-wrap:wrap;gap:16px}
+.eb{padding:6px 14px;border-radius:999px;font-size:.7rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;font-family:'DM Mono',monospace;white-space:nowrap;transition:all .35s}
+.lm{font-size:.66rem;color:var(--mu);font-family:'DM Mono',monospace;line-height:1.9}
+.lm span{color:var(--tx)}
+
+/* TWO COL */
+.tc{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:24px}
+@media(max-width:700px){.tc{grid-template-columns:1fr}}
+
+/* PANEL */
+.pn{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);overflow:hidden;animation:fu .4s ease .1s both}
+.ph{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--b1)}
+.pt{font-size:.62rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mu)}
+.pb{padding:15px}
+
+/* SCHEDULE */
+.sl2{display:flex;flex-direction:column;gap:8px}
+.si{display:flex;align-items:center;gap:10px;padding:10px 13px;background:var(--s2);border:1px solid var(--b1);border-radius:var(--rs)}
+.st{font-family:'DM Mono',monospace;font-size:.88rem;font-weight:500;color:var(--gr);min-width:72px}
+.slb{flex:1;font-size:.76rem}
+.sd{background:none;border:none;color:var(--mu);cursor:pointer;font-size:.82rem;padding:3px 6px;border-radius:5px;transition:color .2s,background .2s}
+.sd:hover{color:var(--rd);background:rgba(255,68,102,.08)}
+.se{background:none;border:none;color:var(--mu);cursor:pointer;font-size:.82rem;padding:3px 6px;border-radius:5px;transition:color .2s,background .2s}
+.se:hover{color:var(--bl);background:rgba(0,153,255,.08)}
+.edit-row{display:flex;gap:7px;margin-top:6px;padding:8px;background:var(--bg);border-radius:var(--rs);border:1px solid var(--b2);animation:si .2s ease both}
+.edit-row input{flex:1;background:var(--s2);border:1px solid var(--b2);border-radius:6px;padding:6px 9px;color:var(--tx);font-family:'DM Mono',monospace;font-size:.75rem;outline:none;transition:border-color .2s}
+.edit-row input:focus{border-color:var(--gr)}
+.edit-row .tp select{background:var(--s2)}
+.edit-row .bsave{padding:6px 12px;background:var(--gr);color:#000;border:none;border-radius:6px;font-family:'Syne',sans-serif;font-weight:700;font-size:.68rem;cursor:pointer;white-space:nowrap}
+.edit-row .bcancel{padding:6px 10px;background:none;border:1px solid var(--b2);border-radius:6px;color:var(--mu);font-family:'DM Mono',monospace;font-size:.68rem;cursor:pointer}
+.af{display:flex;gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--b1)}
+.af input{flex:1;background:var(--bg);border:1px solid var(--b2);border-radius:var(--rs);padding:7px 10px;color:var(--tx);font-family:'DM Mono',monospace;font-size:.76rem;outline:none;transition:border-color .2s}
+.af input:focus{border-color:var(--gr)}
+/* custom time picker */
+.tp{display:flex;gap:4px;align-items:center}
+.tp select{background:var(--bg);border:1px solid var(--b2);border-radius:var(--rs);padding:7px 6px;color:var(--tx);font-family:'DM Mono',monospace;font-size:.76rem;outline:none;cursor:pointer;appearance:none;-webkit-appearance:none;text-align:center;transition:border-color .2s}
+.tp select:focus{border-color:var(--gr)}
+.tp-sep{color:var(--mu);font-family:'DM Mono',monospace;font-weight:700;font-size:.9rem;margin:0 1px}
+.tp-ampm select{font-size:.68rem;padding:7px 4px}
+.ba{padding:7px 13px;background:var(--gr);color:#000;border:none;border-radius:var(--rs);font-family:'Syne',sans-serif;font-weight:700;font-size:.7rem;cursor:pointer;transition:opacity .2s;white-space:nowrap}
+.ba:hover{opacity:.82}
+.ron{font-size:.64rem;color:var(--pu);font-family:'DM Mono',monospace;text-align:center;padding:11px;background:rgba(136,136,255,.05);border-radius:var(--rs);border:1px solid rgba(136,136,255,.14);margin-top:12px}
+
+/* LOG */
+.el{display:flex;flex-direction:column;gap:6px;max-height:400px;overflow-y:auto;scroll-behavior:smooth}
+.el::-webkit-scrollbar{width:3px}
+.el::-webkit-scrollbar-thumb{background:var(--b2);border-radius:3px}
+.er{display:flex;align-items:center;gap:9px;padding:8px 11px;background:var(--s2);border-radius:var(--rs);border-left:3px solid var(--rc,var(--b2));transition:opacity .3s}
+.er.new-row{animation:si .35s ease both}
+@keyframes si{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.et{font-family:'DM Mono',monospace;font-size:.58rem;font-weight:600;padding:2px 7px;border-radius:4px;min-width:72px;text-align:center;white-space:nowrap;color:#000}
+.en{font-size:.68rem;color:var(--mu);font-family:'DM Mono',monospace;flex:1}
+.em2{font-size:.58rem;color:var(--mu);font-family:'DM Mono',monospace;white-space:nowrap;text-align:right;line-height:1.55}
+.empty{text-align:center;padding:24px;color:var(--mu);font-size:.7rem;font-family:'DM Mono',monospace}
+
+/* ANALYTICS */
+.an-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:18px}
+.an-card{background:var(--s2);border:1px solid var(--b1);border-radius:var(--rs);padding:14px 16px}
+.an-title{font-size:.6rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mu);margin-bottom:6px}
+.an-val{font-size:1.3rem;font-weight:800;color:var(--tx);line-height:1}
+.an-sub{font-size:.62rem;color:var(--mu);font-family:'DM Mono',monospace;margin-top:4px}
+.verdict{display:inline-block;padding:4px 12px;border-radius:999px;font-size:.7rem;font-weight:700;font-family:'DM Mono',monospace;letter-spacing:.06em}
+.verdict.good{background:rgba(0,212,170,.12);color:var(--gr);border:1px solid rgba(0,212,170,.25)}
+.verdict.warn{background:rgba(255,140,66,.12);color:var(--or);border:1px solid rgba(255,140,66,.25)}
+.verdict.bad {background:rgba(255,68,102,.12);color:var(--rd);border:1px solid rgba(255,68,102,.25)}
+.bar-wrap{margin-top:10px}
+.bar-row{display:flex;align-items:center;gap:8px;margin-bottom:6px;font-size:.64rem;font-family:'DM Mono',monospace}
+.bar-label{color:var(--mu);min-width:62px}
+.bar-track{flex:1;background:var(--b2);border-radius:999px;height:6px;overflow:hidden}
+.bar-fill{height:100%;border-radius:999px;transition:width .6s ease}
+.bar-pct{color:var(--tx);min-width:36px;text-align:right}
+.insight{font-size:.72rem;font-family:'DM Mono',monospace;color:var(--tx);line-height:1.75;background:var(--s2);border-radius:var(--rs);padding:12px 14px;border-left:3px solid var(--gr)}
+.insight.warn{border-color:var(--or)}
+.insight.bad{border-color:var(--rd)}
+
+/* DOSE COUNTER */
+.dc-card{background:var(--s1);border:1px solid var(--b1);border-radius:var(--r);padding:20px 22px;margin-bottom:24px;display:flex;align-items:center;gap:18px;animation:fu .4s ease both}
+.dc-dial{position:relative;width:80px;height:80px;flex-shrink:0}
+.dc-dial svg{transform:rotate(-90deg)}
+.dc-dial-label{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
+.dc-num{font-size:1.5rem;font-weight:800}
+.dc-of{font-size:.55rem;color:var(--mu);font-family:'DM Mono',monospace}
+.dc-info{flex:1}
+.dc-title{font-size:.62rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mu);margin-bottom:6px}
+.dc-status{font-size:.8rem;font-weight:700;margin-bottom:10px}
+.dc-warn{color:var(--or)}
+.dc-ok{color:var(--gr)}
+.dc-critical{color:var(--rd)}
+.btn-refill{padding:8px 18px;background:var(--gr);color:#000;border:none;border-radius:var(--rs);font-family:'Syne',sans-serif;font-weight:800;font-size:.76rem;cursor:pointer;transition:opacity .2s,transform .1s;letter-spacing:.04em}
+.btn-refill:hover{opacity:.84;transform:translateY(-1px)}
+.btn-refill.disabled{background:var(--b2);color:var(--mu);cursor:not-allowed;transform:none;opacity:1}
+
+/* TOAST */
+#tst{position:fixed;bottom:22px;right:22px;background:var(--s2);border:1px solid var(--b2);border-radius:var(--rs);padding:9px 16px;font-size:.72rem;font-family:'DM Mono',monospace;opacity:0;transform:translateY(5px);transition:opacity .2s,transform .2s;z-index:999;pointer-events:none}
+#tst.on{opacity:1;transform:none}
+</style>
+</head>
+<body>
+
+<!-- ═══ SCREEN 1: Firebase Config ════════════════════════════ -->
+<div id="s0" class="scr">
+  <div class="card">
+    <div class="chead">
+      <div class="cicon">🔌</div>
+      <div><div class="ctitle">Connect Firebase</div>
+           <div class="csub">Saved in your browser only</div></div>
+    </div>
+    <div class="note">
+      Get these from <b>Firebase Console</b>:<br>
+      • <b>Host</b> → Realtime Database → copy URL (host only)<br>
+      • <b>Web API Key</b> → Project Settings → General<br>
+      • <b>DB Secret</b> → Project Settings → Service Accounts → Database secrets
+    </div>
+    <div class="f"><label>Firebase Host</label>
+      <input id="c0" placeholder="your-project-default-rtdb.firebaseio.com"></div>
+    <div class="f"><label>Web API Key (for Auth login)</label>
+      <input id="c1" placeholder="AIzaSy..."></div>
+    <div class="f"><label>Database Secret (for device REST)</label>
+      <input id="c2" type="password" placeholder="your-database-secret"></div>
+    <div class="f"><label>Device ID</label>
+      <input id="c3" value="dispenser_001"></div>
+    <button class="bp" onclick="saveConfig()">Save & Continue →</button>
+  </div>
+</div>
+
+<!-- ═══ SCREEN 2: Login ══════════════════════════════════════ -->
+<div id="s1" class="scr off">
+  <div class="card">
+    <div class="chead">
+      <div class="cicon">🔐</div>
+      <div><div class="ctitle">Sign In</div>
+           <div class="csub">Choose your role then sign in</div></div>
+    </div>
+
+    <div class="f"><label>Your Role</label></div>
+    <div class="rp">
+      <div class="ri on" data-role="caregiver" onclick="pickRole(this)">
+        👩‍⚕️ Caregiver<br><span style="font-size:.56rem;color:var(--mu);font-weight:400">Read + Write</span>
+      </div>
+      <div class="ri" data-role="doctor" onclick="pickRole(this)">
+        👨‍⚕️ Doctor<br><span style="font-size:.56rem;color:var(--mu);font-weight:400">Read Only</span>
+      </div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab on" onclick="swTab('em',this)">Email / Password</button>
+      <button class="tab"    onclick="swTab('go',this)">Google</button>
+    </div>
+
+    <div id="tem">
+      <div class="f"><label>Email</label><input id="le" type="email" placeholder="you@example.com"></div>
+      <div class="f"><label>Password</label><input id="lp" type="password" placeholder="••••••••"
+           onkeydown="if(event.key==='Enter')signIn()"></div>
+      <button class="bp" id="bsi" onclick="signIn()">Sign In</button>
+      <div style="display:flex;justify-content:center;align-items:center;gap:6px;margin-top:10px">
+        <span style="font-size:.66rem;color:var(--mu);font-family:'DM Mono',monospace">No account?</span>
+        <button class="bl" onclick="register()">Create one</button>
+      </div>
+    </div>
+
+    <div id="tgo" style="display:none">
+      <button class="bp bg" onclick="signInGoogle()">🔵 &nbsp;Continue with Google</button>
+    </div>
+
+    <div class="aerr" id="ae"></div>
+    <div style="text-align:center;margin-top:12px">
+      <button class="bl" onclick="goCfg()">← Change Firebase settings</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ APP ══════════════════════════════════════════════════ -->
+<div id="app" style="display:none">
+  <header>
+    <div class="hl">
+      <div class="hic">💊</div>
+      <div><div class="hn">MedDispenser</div>
+           <div class="hs" id="hdev">—</div></div>
+    </div>
+    <div class="hr">
+      <div class="rb" id="hrole">—</div>
+      <div class="sp"><div class="dot" id="dot"></div><span id="dtxt">…</span></div>
+      <button class="bsm" onclick="doSignOut()">Sign out</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- STATS -->
+    <div class="sg">
+      <div class="sc" style="--cc:var(--gr)"><div class="sl">Taken</div><div class="sv" id="vt">—</div><div class="ss">confirmed</div></div>
+      <div class="sc" style="--cc:var(--rd)"><div class="sl">Missed</div><div class="sv" id="vm">—</div><div class="ss">no action</div></div>
+      <div class="sc" style="--cc:var(--or)"><div class="sl">Skipped</div><div class="sv" id="vs">—</div><div class="ss">manually</div></div>
+      <div class="sc" style="--cc:var(--em)"><div class="sl">Emergency</div><div class="sv" id="ve">—</div><div class="ss">alerts</div></div>
+      <div class="sc" style="--cc:var(--bl)"><div class="sl">Adherence</div><div class="sv" id="va">—</div><div class="ss">taken/(taken+missed)</div></div>
+    </div>
+
+    <!-- LIVE STATUS -->
+    <div class="lc">
+      <div>
+        <div class="sl" style="margin-bottom:7px">Live Device Status</div>
+        <div class="eb" id="lbadge">—</div>
+      </div>
+      <div style="flex:1;min-width:180px">
+        <div class="lm">Event: <span id="levt">—</span></div>
+        <div class="lm">Notes: <span id="lnotes">—</span></div>
+        <div class="lm">Time:  <span id="ltime">—</span></div>
+      </div>
+    </div>
+
+    <!-- DOSE COUNTER -->
+    <div class="dc-card" id="dc-card">
+      <div class="dc-dial">
+        <svg width="80" height="80" viewBox="0 0 80 80">
+          <circle cx="40" cy="40" r="34" fill="none" stroke="var(--b2)" stroke-width="7"/>
+          <circle id="dc-arc" cx="40" cy="40" r="34" fill="none"
+                  stroke="var(--gr)" stroke-width="7"
+                  stroke-dasharray="213.6" stroke-dashoffset="213.6"
+                  stroke-linecap="round" style="transition:stroke-dashoffset .6s ease,stroke .4s"/>
+        </svg>
+        <div class="dc-dial-label">
+          <span class="dc-num" id="dc-num">—</span>
+          <span class="dc-of" id="dc-of">/13</span>
+        </div>
+      </div>
+      <div class="dc-info">
+        <div class="dc-title">💊 Doses Remaining</div>
+        <div class="dc-status dc-ok" id="dc-status">Loading…</div>
+        <button class="btn-refill" id="btn-refill" onclick="refill()">🔄 Refilled — Reset Counter</button>
+      </div>
+    </div>
+
+    <!-- SCHEDULE + LOG -->
+    <div class="tc">
+      <div class="pn">
+        <div class="ph">
+          <div class="pt">📅 Dose Schedule</div>
+          <span style="font-size:.58rem;color:var(--mu);font-family:'DM Mono',monospace" id="scnt">0/day</span>
+        </div>
+        <div class="pb">
+          <div class="sl2" id="slist"><div class="empty">No doses yet.</div></div>
+          <div id="awrap" style="display:none">
+            <div class="af">
+              <div class="tp" id="tp-add">
+                <select id="nt-h" title="Hour"></select>
+                <span class="tp-sep">:</span>
+                <select id="nt-m" title="Minute"></select>
+                <div class="tp-ampm"><select id="nt-ap"><option>AM</option><option>PM</option></select></div>
+              </div>
+              <input type="text" id="nl" placeholder="Label e.g. Morning" style="max-width:120px">
+              <button class="ba" onclick="addDose()">+ Add</button>
+            </div>
+          </div>
+          <div id="rwrap" style="display:none">
+            <div class="ron">👁️ Doctor — read-only view</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pn">
+        <div class="ph">
+          <div class="pt">📋 Event Log</div>
+          <button id="bclr" class="bsm" onclick="clearLog()" style="font-size:.58rem">Clear log</button>
+        </div>
+        <div class="pb" style="padding:9px">
+          <div class="el" id="elog"><div class="empty">No events yet.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ANALYTICS PANEL -->
+    <div class="pn" id="analytics-panel" style="margin-bottom:24px">
+      <div class="ph">
+        <div class="pt">📊 Patient Behaviour Analysis</div>
+        <span style="font-size:.58rem;color:var(--mu);font-family:'DM Mono',monospace" id="an-range">—</span>
+      </div>
+      <div class="pb">
+        <!-- Stat cards -->
+        <div class="an-grid">
+          <div class="an-card">
+            <div class="an-title">Punctuality</div>
+            <div class="an-val" id="an-punct">—</div>
+            <div class="an-sub">of taken doses were on time</div>
+          </div>
+          <div class="an-card">
+            <div class="an-title">Late Doses</div>
+            <div class="an-val" id="an-late">—</div>
+            <div class="an-sub">taken but after the window</div>
+          </div>
+          <div class="an-card">
+            <div class="an-title">Avg Delay</div>
+            <div class="an-val" id="an-avgdelay">—</div>
+            <div class="an-sub">minutes (late doses only)</div>
+          </div>
+          <div class="an-card">
+            <div class="an-title">Best Streak</div>
+            <div class="an-val" id="an-streak">—</div>
+            <div class="an-sub">consecutive doses without miss</div>
+          </div>
+          <div class="an-card">
+            <div class="an-title">Most Problematic Time</div>
+            <div class="an-val" id="an-worst">—</div>
+            <div class="an-sub">highest miss/skip rate</div>
+          </div>
+          <div class="an-card">
+            <div class="an-title">Emergency Alerts</div>
+            <div class="an-val" id="an-emerg">—</div>
+            <div class="an-sub">in recorded history</div>
+          </div>
+        </div>
+
+        <!-- Distribution bar chart -->
+        <div style="margin-bottom:14px">
+          <div class="an-title" style="margin-bottom:10px">Dose Outcome Distribution</div>
+          <div class="bar-wrap">
+            <div class="bar-row">
+              <span class="bar-label">Taken</span>
+              <div class="bar-track"><div class="bar-fill" id="bar-t" style="background:var(--gr);width:0%"></div></div>
+              <span class="bar-pct" id="bpct-t">0%</span>
+            </div>
+            <div class="bar-row">
+              <span class="bar-label">Missed</span>
+              <div class="bar-track"><div class="bar-fill" id="bar-m" style="background:var(--rd);width:0%"></div></div>
+              <span class="bar-pct" id="bpct-m">0%</span>
+            </div>
+            <div class="bar-row">
+              <span class="bar-label">Skipped</span>
+              <div class="bar-track"><div class="bar-fill" id="bar-s" style="background:var(--or);width:0%"></div></div>
+              <span class="bar-pct" id="bpct-s">0%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI verdict -->
+        <div class="an-title" style="margin-bottom:8px">Behaviour Summary</div>
+        <div class="insight" id="an-insight">Collecting data…</div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<div id="tst"></div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+
+<script>
+// ── UTILITY FUNCTIONS — must be first so all code below can use them ──
+// Using function declarations (not const) so they are fully hoisted
+function id(i)    { return document.getElementById(i); }
+function $$(s)    { return document.querySelectorAll(s); }
+function g(i)     { return id(i).value.trim(); }
+function fill(i,v){ var el=id(i); if(el) el.value=v; }
+function show(i)  { id(i).classList.remove('off'); }
+function hide(i)  { id(i).classList.add('off'); }
+function save()   { localStorage.setItem(LS, JSON.stringify(cfg)); }
+
+// ── CONSTANTS ────────────────────────────────────────────────
+const LS = 'mdc3';
+const EC = {
+  DOSE_TAKEN:'#00d4aa', DOSE_MISSED:'#ff4466', DOSE_SKIPPED:'#ff8c42',
+  EMERGENCY:'#ff2255',  DOSE_SNOOZED:'#8888ff', DEVICE_ONLINE:'#0099ff'
+};
+function ec(e) { return EC[e] || '#5a6178'; }
+
+// ── STATE ────────────────────────────────────────────────────
+let cfg      = {};
+let role     = 'caregiver';
+let fbAuth   = null;
+let pollT    = null;
+let editingKey = null;   // key of dose currently being edited — pauses schedule re-render
+
+// ── LOAD CONFIG ───────────────────────────────────────────────
+try { cfg = JSON.parse(localStorage.getItem(LS) || '{}'); } catch(e) {}
+role = cfg.role || 'caregiver';
+
+// ── INIT ──────────────────────────────────────────────────────
+(function init() {
+  if (cfg.host) fill('c0', cfg.host);
+  if (cfg.apiKey) fill('c1', cfg.apiKey);
+  if (cfg.secret) fill('c2', cfg.secret);
+  if (cfg.device) fill('c3', cfg.device);
+  setRoleUI(role);
+
+  if (cfg.host && cfg.apiKey && cfg.secret) {
+    initFB();
+    show('s1'); hide('s0');
+  }
+})();
+
+// ── CONFIG ────────────────────────────────────────────────────
+function saveConfig() {
+  const host   = g('c0').trim().replace(/^https?:\/\//,'').replace(/\/$/,'');
+  const apiKey = g('c1').trim();
+  const secret = g('c2').trim();
+  const device = g('c3').trim() || 'dispenser_001';
+  if (!host || !apiKey || !secret) { toast('⚠️ All 3 fields required'); return; }
+  cfg = { ...cfg, host, apiKey, secret, device, role };
+  save();
+  initFB();
+  show('s1'); hide('s0');
+}
+
+function goCfg() { stopPoll(); hide('s1'); hide('app'); show('s0'); }
+
+// ── FIREBASE INIT ─────────────────────────────────────────────
+function initFB() {
+  if (!cfg.apiKey) return;
+  try { firebase.app(); } catch(e) {
+    const pid = cfg.host.replace('-default-rtdb.firebaseio.com','');
+    firebase.initializeApp({
+      apiKey:      cfg.apiKey,
+      authDomain:  pid + '.firebaseapp.com',
+      databaseURL: 'https://' + cfg.host,
+      projectId:   pid,
+    });
+  }
+  fbAuth = firebase.auth();
+  fbAuth.onAuthStateChanged(u => { if (u) openApp(); });
+}
+
+// ── ROLE ──────────────────────────────────────────────────────
+function pickRole(el) {
+  $$('.ri').forEach(r => r.classList.remove('on'));
+  el.classList.add('on');
+  role = el.dataset.role;
+  cfg.role = role; save();
+}
+function setRoleUI(r) {
+  $$('.ri').forEach(el => el.classList.toggle('on', el.dataset.role === r));
+}
+
+// ── TABS ──────────────────────────────────────────────────────
+function swTab(n, btn) {
+  $$('.tab').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  id('tem').style.display = n === 'em' ? 'block' : 'none';
+  id('tgo').style.display = n === 'go' ? 'block' : 'none';
+}
+
+// ── AUTH ──────────────────────────────────────────────────────
+function setErr(m) { id('ae').textContent = m; }
+function clrErr()  { id('ae').textContent = ''; }
+
+async function signIn() {
+  if (!fbAuth) { setErr('Firebase not initialised'); return; }
+  const email = g('le'), pass = g('lp');
+  if (!email || !pass) { setErr('Enter email and password'); return; }
+  clrErr(); id('bsi').disabled = true;
+  try { await fbAuth.signInWithEmailAndPassword(email, pass); }
+  catch(e) { setErr(authMsg(e.code)); id('bsi').disabled = false; }
+}
+
+async function register() {
+  const email = g('le'), pass = g('lp');
+  if (!email || !pass) { setErr('Enter email and password'); return; }
+  clrErr();
+  try { await fbAuth.createUserWithEmailAndPassword(email, pass); toast('✅ Account created!'); }
+  catch(e) { setErr(authMsg(e.code)); }
+}
+
+async function signInGoogle() {
+  try { await fbAuth.signInWithPopup(new firebase.auth.GoogleAuthProvider()); }
+  catch(e) { setErr(authMsg(e.code)); }
+}
+
+async function doSignOut() {
+  stopPoll(); await fbAuth.signOut();
+  id('app').style.display = 'none';
+  id('bsi').disabled = false;
+  show('s1');
+}
+
+function authMsg(c) {
+  return ({
+    'auth/user-not-found':'No account with that email.',
+    'auth/wrong-password':'Wrong password.',
+    'auth/invalid-email':'Invalid email address.',
+    'auth/email-already-in-use':'Email already registered.',
+    'auth/weak-password':'Password needs at least 6 characters.',
+    'auth/configuration-not-found':'Firebase Auth not enabled. Enable Email/Password in Firebase Console → Authentication → Sign-in method.',
+    'auth/network-request-failed':'Network error.',
+  }[c] || c);
+}
+
+// ── OPEN APP ──────────────────────────────────────────────────
+function openApp() {
+  hide('s1'); hide('s0');
+  id('app').style.display = 'block';
+  id('hdev').textContent  = cfg.device || '—';
+  const rb = id('hrole');
+  rb.textContent = role === 'caregiver' ? '👩‍⚕️ Caregiver' : '👨‍⚕️ Doctor';
+  rb.className   = 'rb ' + role;
+  id('awrap').style.display = role === 'caregiver' ? 'block' : 'none';
+  id('rwrap').style.display = role === 'doctor'    ? 'block' : 'none';
+  id('bclr').style.display  = role === 'caregiver' ? 'inline-block' : 'none';
+  // Init add-form time picker
+  buildTimePicker('nt-h','nt-m','nt-ap', null);
+  startPoll();
+}
+
+// ── FIREBASE REST (uses DB secret — no auth token needed) ─────
+function fbUrl(p) { return `https://${cfg.host}/dispensers/${cfg.device}${p}?auth=${cfg.secret}`; }
+async function fbGet(p) { const r=await fetch(fbUrl(p)); if(!r.ok) throw r.status; return r.json(); }
+async function fbPost(p,d) { const r=await fetch(fbUrl(p),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}); if(!r.ok) throw r.status; return r.json(); }
+async function fbDel(p) { await fetch(fbUrl(p),{method:'DELETE'}); }
+async function fbPut(p,d) { const r=await fetch(fbUrl(p),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)}); if(!r.ok) throw r.status; return r.json(); }
+
+// ── POLLING ───────────────────────────────────────────────────
+// ── CUSTOM TIME PICKER ───────────────────────────────────────
+function buildTimePicker(hSelId, mSelId, apSelId, initVal) {
+  const hSel = id(hSelId), mSel = id(mSelId), apSel = id(apSelId);
+  if (!hSel || !mSel) return;
+  // Hours 1-12
+  hSel.innerHTML = '';
+  for (let h = 1; h <= 12; h++) {
+    const o = document.createElement('option');
+    o.value = h; o.textContent = String(h).padStart(2,'0');
+    hSel.appendChild(o);
+  }
+  // Minutes 00-55 step 5, plus all single minutes
+  mSel.innerHTML = '';
+  for (let m = 0; m < 60; m++) {
+    const o = document.createElement('option');
+    o.value = String(m).padStart(2,'0');
+    o.textContent = String(m).padStart(2,'0');
+    mSel.appendChild(o);
+  }
+  // Pre-fill if value given (HH:MM 24h)
+  if (initVal) {
+    const [hh, mm] = initVal.split(':').map(Number);
+    const h12 = hh % 12 || 12;
+    const ap  = hh < 12 ? 'AM' : 'PM';
+    hSel.value = h12;
+    mSel.value = String(mm).padStart(2,'0');
+    if (apSel) apSel.value = ap;
+  }
+}
+
+function getTimePickerVal(hSelId, mSelId, apSelId) {
+  const h12 = parseInt(id(hSelId)?.value || '12');
+  const mm  = id(mSelId)?.value || '00';
+  const ap  = id(apSelId)?.value || 'AM';
+  let h24 = h12 % 12;
+  if (ap === 'PM') h24 += 12;
+  return `${String(h24).padStart(2,'0')}:${mm}`;
+}
+
+function startPoll() { doPoll(); pollT = setInterval(doPoll, 3000); }
+function stopPoll()  { if (pollT) { clearInterval(pollT); pollT = null; } }
+
+async function doPoll() {
+  try {
+    const [status, events, sched, counter] = await Promise.all([
+      fbGet('/status.json'), fbGet('/events.json'),
+      fbGet('/schedule.json'), fbGet('/counter.json')
+    ]);
+    setDot('live');
+    renderStatus(status);
+    renderEvents(events);
+    renderSchedule(sched);
+    renderStats(events);
+    renderAnalytics(events);
+    renderDoseCounter(counter);
+  } catch(e) { setDot('err'); }
+}
+
+// ── NOTES PARSER ─────────────────────────────────────────────
+// notes format from firmware: "on_time" | "late_Nmin" | "" | "on_time" | "late"
+function parseNotes(notes) {
+  if (!notes) return { label: '', delay: null, isLate: false };
+  if (notes === 'on_time') return { label: 'On time', delay: 0, isLate: false };
+  const m = notes.match(/late_(\d+)min/);
+  if (m) return { label: '+' + m[1] + ' min late', delay: parseInt(m[1]), isLate: true };
+  if (notes === 'late') return { label: 'Late', delay: null, isLate: true };
+  return { label: notes, delay: null, isLate: false };
+}
+
+// ── TIME HELPERS (12-hour) ────────────────────────────────────
+function fmt12(dtStr) {
+  // dtStr from ESP32: "2026-05-04 22:45:30" (24h)
+  if (!dtStr || dtStr === 'no-ntp') return dtStr || '—';
+  // Parse the datetime
+  const parts = dtStr.match(/(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})/);
+  if (!parts) return dtStr;
+  const [,yr,mo,dy,hh,mm,ss] = parts;
+  const h = parseInt(hh), m = mm, s = ss;
+  const ampm = h < 12 ? 'AM' : 'PM';
+  const h12  = h % 12 || 12;
+  return `${dy}/${mo}/${yr} ${h12}:${m}:${s} ${ampm}`;
+}
+
+function fmtMs(ms) {
+  // Fallback for old uptime-based timestamps
+  if (!ms) return '—';
+  const s=Math.floor(ms/1000),h=Math.floor(s/3600),m=Math.floor((s%3600)/60),sc=s%60;
+  return `+${h}h${String(m).padStart(2,'0')}m${String(sc).padStart(2,'0')}s`;
+}
+
+// ── RENDER ────────────────────────────────────────────────────
+function renderStatus(s) {
+  if (!s) return;
+  const evt = s.event || '—', c = ec(evt);
+  const b = id('lbadge');
+  b.textContent = evt.replace(/_/g,' ');
+  b.style.cssText = `background:${c}22;color:${c};border:1px solid ${c}44`;
+  id('levt').textContent   = evt;
+  id('lnotes').textContent = s.notes || '—';
+  id('ltime').textContent  = s.datetime ? fmt12(s.datetime) : fmtMs(s.updatedAt);
+}
+
+// Track rendered event keys to avoid full re-render on every poll
+let _renderedEventKeys = new Set();
+
+function buildEventRow(e) {
+  const c   = ec(e.event);
+  const lbl = (e.event || '?').replace(/_/g,' ');
+  const ts  = e.datetime ? fmt12(e.datetime) : fmtMs(e.timestamp);
+  const dl  = e.dose_label
+    ? `<span style="color:var(--gr);font-size:.56rem">${e.dose_label}</span>` : '';
+  const np  = e.event === 'DOSE_TAKEN' ? parseNotes(e.notes) : null;
+  const delayBadge = np
+    ? `<span style="font-size:.6rem;padding:1px 7px;border-radius:999px;
+                    font-family:'DM Mono',monospace;font-weight:600;
+                    background:${np.isLate?'rgba(255,140,66,.15)':'rgba(0,212,170,.12)'};
+                    color:${np.isLate?'var(--or)':'var(--gr)'};
+                    border:1px solid ${np.isLate?'rgba(255,140,66,.3)':'rgba(0,212,170,.25)'}">${np.label}</span>`
+    : '';
+  return `<div class="er" style="--rc:${c}">
+    <div class="et" style="background:${c}">${lbl}</div>
+    <div class="en" style="display:flex;flex-direction:column;gap:3px">${delayBadge}${dl}</div>
+    <div class="em2"><div>${ts}</div></div>
+  </div>`;
+}
+
+function renderEvents(ev) {
+  const log = id('elog');
+  if (!ev) {
+    log.innerHTML = '<div class="empty">No events yet.</div>';
+    _renderedEventKeys.clear();
+    return;
+  }
+  const entries = Object.entries(ev)
+    .sort((a,b) => (b[1].timestamp||0) - (a[1].timestamp||0))
+    .slice(0, 100);
+  if (!entries.length) {
+    log.innerHTML = '<div class="empty">No events yet.</div>';
+    _renderedEventKeys.clear();
+    return;
+  }
+
+  const newKeys = new Set(entries.map(([k]) => k));
+  // Find truly new events (not in previous render)
+  const added = entries.filter(([k]) => !_renderedEventKeys.has(k));
+
+  if (added.length === 0) return; // Nothing changed — skip entirely
+
+  // Full re-render only on first load or clear; otherwise prepend new rows
+  if (_renderedEventKeys.size === 0) {
+    // First render — build all at once, no animation flicker
+    log.innerHTML = entries.map(([,e]) => buildEventRow(e)).join('');
+  } else {
+    // Prepend only new rows with animation
+    const wasAtTop = log.scrollTop < 40;
+    added.forEach(([,e]) => {
+      const div = document.createElement('div');
+      div.innerHTML = buildEventRow(e);
+      const row = div.firstElementChild;
+      row.classList.add('new-row');
+      log.prepend(row);
+    });
+    // Remove overflow rows from bottom
+    while (log.children.length > 100) log.removeChild(log.lastChild);
+    if (wasAtTop) log.scrollTop = 0;
+  }
+
+  _renderedEventKeys = newKeys;
+}
+
+function renderStats(ev) {
+  const r = ev ? Object.values(ev) : [];
+  const t = r.filter(e=>e.event==='DOSE_TAKEN').length;
+  const m = r.filter(e=>e.event==='DOSE_MISSED').length;
+  id('vt').textContent = t;
+  id('vm').textContent = m;
+  id('vs').textContent = r.filter(e=>e.event==='DOSE_SKIPPED').length;
+  id('ve').textContent = r.filter(e=>e.event==='EMERGENCY').length;
+  id('va').textContent = (t+m) > 0 ? Math.round(t/(t+m)*100)+'%' : '—';
+}
+
+function renderSchedule(sc) {
+  // Don't re-render while user has an edit form open — would wipe their input
+  if (editingKey !== null) return;
+  const list = id('slist'), cnt = id('scnt');
+  if (!sc || !Object.keys(sc).length) {
+    list.innerHTML = '<div class="empty">No doses scheduled.</div>';
+    cnt.textContent = '0/day'; return;
+  }
+  const entries = Object.entries(sc).sort((a,b) => a[1].time.localeCompare(b[1].time));
+  cnt.textContent = entries.length + '/day';
+  const canDel = role === 'caregiver';
+
+  list.innerHTML = entries.map(([k,d]) => {
+    const [hh,mm] = (d.time||'00:00').split(':').map(Number);
+    const ap  = hh < 12 ? 'AM' : 'PM';
+    const h12 = hh % 12 || 12;
+    const disp = `${h12}:${String(mm).padStart(2,'0')} ${ap}`;
+    const editBtn  = canDel ? `<button class="se" title="Edit" onclick="startEdit('${k}','${d.time}','${d.label||'Dose'}')">✏️</button>` : '';
+    const delBtn   = canDel ? `<button class="sd" title="Delete" onclick="delDose('${k}')">✕</button>` : '';
+    return `<div id="slot-${k}">
+      <div class="si">
+        <div class="st">${disp}</div>
+        <div class="slb">${d.label||'Dose'}</div>
+        <div style="display:flex;gap:2px">${editBtn}${delBtn}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function startEdit(k, currentTime, currentLabel) {
+  const wrap = id('slot-' + k);
+  if (!wrap) return;
+  // If same key — toggle off
+  if (editingKey === k) { cancelEdit(k); return; }
+  // If different key open — close it first
+  if (editingKey !== null) cancelEdit(editingKey);
+  editingKey = k;   // pause poll re-render
+
+  const form = document.createElement('div');
+  form.className = 'edit-row';
+  form.innerHTML = `
+    <div class="tp">
+      <select id="et-h-${k}"></select>
+      <span class="tp-sep">:</span>
+      <select id="et-m-${k}"></select>
+      <div class="tp-ampm"><select id="et-ap-${k}"><option>AM</option><option>PM</option></select></div>
+    </div>
+    <input type="text" id="el-${k}" value="${currentLabel}" placeholder="Label" style="max-width:100px">
+    <button class="bsave" onclick="saveEdit('${k}')">Save</button>
+    <button class="bcancel" onclick="cancelEdit('${k}')">✕</button>`;
+  wrap.appendChild(form);
+  buildTimePicker('et-h-'+k, 'et-m-'+k, 'et-ap-'+k, currentTime);
+  id('el-' + k).focus();
+}
+
+function cancelEdit(k) {
+  const wrap = id('slot-' + k);
+  if (wrap) { const f = wrap.querySelector('.edit-row'); if(f) f.remove(); }
+  if (editingKey === k) editingKey = null;   // resume poll re-render
+}
+
+async function saveEdit(k) {
+  if (role !== 'caregiver') { toast('⛔ Read-only'); return; }
+  const t = getTimePickerVal('et-h-'+k, 'et-m-'+k, 'et-ap-'+k);
+  const l = id('el-' + k)?.value.trim() || 'Dose';
+  try {
+    await fetch(fbUrl(`/schedule/${k}.json`), {
+      method: 'PUT',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ time: t, label: l })
+    });
+    editingKey = null;   // release lock before refresh
+    toast(`✅ Updated: ${to12(t)} — ${l}`);
+    doPoll();
+  } catch(e) { toast('❌ ' + e); }
+}
+
+// ── SCHEDULE WRITE ────────────────────────────────────────────
+async function addDose() {
+  if (role !== 'caregiver') { toast('⛔ Read-only'); return; }
+  const t = getTimePickerVal('nt-h','nt-m','nt-ap');
+  const l = id('nl').value.trim() || 'Dose';
+  try {
+    await fbPost('/schedule.json', { time: t, label: l });
+    buildTimePicker('nt-h','nt-m','nt-ap', null);  // reset picker
+    id('nl').value = '';
+    toast(`✅ Added: ${to12(t)} — ${l}`);
+    doPoll();
+  } catch(e) { toast('❌ ' + e); }
+}
+
+async function delDose(k) {
+  if (role !== 'caregiver') { toast('⛔ Read-only'); return; }
+  try { await fbDel(`/schedule/${k}.json`); toast('🗑️ Removed'); doPoll(); }
+  catch(e) { toast('❌ ' + e); }
+}
+
+async function clearLog() {
+  if (role !== 'caregiver') { toast('⛔ Read-only'); return; }
+  if (!confirm('Clear all event history from Firebase?')) return;
+  try { await fbDel('/events.json'); toast('🗑️ Log cleared'); doPoll(); }
+  catch(e) { toast('❌ ' + e); }
+}
+
+function to12(hhmm) {
+  const [h,m] = hhmm.split(':').map(Number);
+  const ap = h < 12 ? 'AM' : 'PM';
+  return `${h%12||12}:${String(m).padStart(2,'0')} ${ap}`;
+}
+
+// ── UTILS (moved to bottom, defined as functions for hoisting) ──
+function setDot(s) {
+  const d = id('dot'), t = id('dtxt');
+  d.className = 'dot';
+  if (s==='live') { d.classList.add('live'); t.textContent='Live'; }
+  else if (s==='err') { d.style.background='var(--rd)'; t.textContent='Error'; }
+  else t.textContent = 'Offline';
+}
+
+function toast(m) {
+  const e = id('tst');
+  e.textContent = m; e.classList.add('on');
+  clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 3000);
+}
+
+// ── DOSE COUNTER ──────────────────────────────────────────────
+const DISPENSER_CAPACITY = 13;  // total slots in the physical device
+
+function renderDoseCounter(counterData) {
+  const remaining = (counterData && counterData.remaining != null)
+    ? counterData.remaining : null;
+
+  const numEl    = id('dc-num');
+  const arcEl    = id('dc-arc');
+  const statusEl = id('dc-status');
+  const refillBtn= id('btn-refill');
+
+  if (remaining === null) {
+    numEl.textContent = '—';
+    statusEl.textContent = 'Counter not set — press Refill to start';
+    statusEl.className = 'dc-status dc-warn';
+    return;
+  }
+
+  numEl.textContent = remaining;
+  id('dc-of').textContent = '/' + DISPENSER_CAPACITY;
+
+  // Arc: circumference = 2π×34 ≈ 213.6
+  const circ  = 213.6;
+  const pct   = Math.max(0, Math.min(remaining / DISPENSER_CAPACITY, 1));
+  const offset= circ - pct * circ;
+  arcEl.style.strokeDashoffset = offset;
+
+  if (remaining <= 0) {
+    arcEl.style.stroke = 'var(--rd)';
+    statusEl.textContent = '🔴 Empty — refill immediately!';
+    statusEl.className = 'dc-status dc-critical';
+    refillBtn.classList.remove('disabled');
+  } else if (remaining <= 3) {
+    arcEl.style.stroke = 'var(--or)';
+    statusEl.textContent = `⚠️ Only ${remaining} dose${remaining===1?'':'s'} left — refill soon`;
+    statusEl.className = 'dc-status dc-warn';
+    refillBtn.classList.remove('disabled');
+  } else {
+    arcEl.style.stroke = 'var(--gr)';
+    statusEl.textContent = `✅ ${remaining} doses remaining`;
+    statusEl.className = 'dc-status dc-ok';
+    refillBtn.classList.add('disabled');
+  }
+}
+
+async function refill() {
+  if (role !== 'caregiver') { toast('⛔ Caregiver only'); return; }
+  if (!confirm(`Reset dose counter to ${DISPENSER_CAPACITY}? Only press this after physically refilling the device.`)) return;
+  try {
+    await fbPut('/counter.json', { remaining: DISPENSER_CAPACITY, refilled_at: new Date().toISOString() });
+    toast(`✅ Counter reset to ${DISPENSER_CAPACITY}`);
+    doPoll();
+  } catch(e) { toast('❌ ' + e); }
+}
+
+// ── ANALYTICS ─────────────────────────────────────────────────
+function renderAnalytics(ev) {
+  if (!ev) {
+    id('an-insight').textContent = 'No data yet.';
+    return;
+  }
+  const rows = Object.values(ev);
+  const doseRows = rows.filter(e =>
+    ['DOSE_TAKEN','DOSE_MISSED','DOSE_SKIPPED'].includes(e.event));
+
+  if (doseRows.length === 0) {
+    id('an-insight').textContent = 'No dose history yet.';
+    return;
+  }
+
+  // Sort by timestamp
+  doseRows.sort((a,b) => (a.timestamp||0) - (b.timestamp||0));
+
+  const total   = doseRows.length;
+  const taken   = doseRows.filter(e => e.event === 'DOSE_TAKEN').length;
+  const missed  = doseRows.filter(e => e.event === 'DOSE_MISSED').length;
+  const skipped = doseRows.filter(e => e.event === 'DOSE_SKIPPED').length;
+  const onTime  = doseRows.filter(e => e.event === 'DOSE_TAKEN' && e.notes === 'on_time').length;
+  const emerg   = rows.filter(e => e.event === 'EMERGENCY').length;
+
+  // Punctuality
+  const punctPct = taken > 0 ? Math.round(onTime / taken * 100) : 0;
+  id('an-punct').textContent = punctPct + '%';
+
+  // Late count and average delay
+  const lateRows  = doseRows.filter(e => e.event === 'DOSE_TAKEN' && parseNotes(e.notes).isLate);
+  const lateCount = lateRows.length;
+  const delays    = lateRows.map(e => parseNotes(e.notes).delay).filter(d => d !== null);
+  const avgDelay  = delays.length > 0
+    ? Math.round(delays.reduce((a,b) => a+b, 0) / delays.length)
+    : null;
+
+  id('an-late').textContent     = lateCount;
+  id('an-avgdelay').textContent = avgDelay !== null ? avgDelay + ' min' : '—';
+
+  // Streak
+  let maxStreak = 0, curStreak = 0;
+  doseRows.forEach(e => {
+    if (e.event === 'DOSE_TAKEN') { curStreak++; maxStreak = Math.max(maxStreak, curStreak); }
+    else curStreak = 0;
+  });
+  id('an-streak').textContent = maxStreak;
+
+  // Emergency
+  id('an-emerg').textContent = emerg;
+
+  // Most problematic scheduled time (by label or hour)
+  const badByLabel = {};
+  doseRows.forEach(e => {
+    if (e.event !== 'DOSE_TAKEN') {
+      const lbl = e.dose_label || 'Unknown';
+      badByLabel[lbl] = (badByLabel[lbl] || 0) + 1;
+    }
+  });
+  const worstEntry = Object.entries(badByLabel).sort((a,b) => b[1]-a[1])[0];
+  id('an-worst').textContent = worstEntry ? worstEntry[0] : '—';
+
+  // Date range
+  const first = doseRows[0];
+  const last  = doseRows[doseRows.length - 1];
+  const fdt   = first.datetime ? first.datetime.substring(0,10) : '—';
+  const ldt   = last.datetime  ? last.datetime.substring(0,10)  : '—';
+  id('an-range').textContent = fdt === ldt ? fdt : fdt + ' → ' + ldt;
+
+  // Bar chart
+  function setPct(barId, pctId, pct) {
+    id(barId).style.width = pct + '%';
+    id(pctId).textContent = pct + '%';
+  }
+  const takenPct   = Math.round(taken   / total * 100);
+  const missedPct  = Math.round(missed  / total * 100);
+  const skippedPct = Math.round(skipped / total * 100);
+  setPct('bar-t', 'bpct-t', takenPct);
+  setPct('bar-m', 'bpct-m', missedPct);
+  setPct('bar-s', 'bpct-s', skippedPct);
+
+  // ── Behaviour verdict ──────────────────────────────────────
+  const adherence = Math.round(taken / (taken + missed) * 100) || 0;
+  let cls = 'good', msg = '';
+
+  if (total < 3) {
+    msg = '📊 Not enough data yet — keep recording doses to see a full analysis.';
+    cls = 'good';
+  } else if (adherence >= 90 && punctPct >= 80) {
+    msg = `✅ Excellent adherence (${adherence}%). Patient takes doses on time ${punctPct}% of the time. No significant issues detected.`;
+    cls = 'good';
+  } else if (adherence >= 75 && punctPct >= 60) {
+    msg = `⚠️ Good overall adherence (${adherence}%), but punctuality could improve — only ${punctPct}% of doses taken on time.`;
+    if (worstEntry) msg += ` The "${worstEntry[0]}" dose is the most commonly missed or skipped.`;
+    cls = 'warn';
+  } else if (missed > taken) {
+    msg = `🔴 Poor adherence — patient misses more doses than they take (${missed} missed vs ${taken} taken). Immediate attention recommended.`;
+    if (worstEntry) msg += ` Worst time: "${worstEntry[0]}".`;
+    cls = 'bad';
+  } else if (skipped > total * 0.3) {
+    msg = `⚠️ High skip rate (${skippedPct}%). Patient is frequently choosing to skip doses. Consider reviewing the medication schedule.`;
+    cls = 'warn';
+  } else if (punctPct < 50 && taken > 0) {
+    msg = `⚠️ Patient takes doses but is often late — only ${punctPct}% on time. Consider adjusting the schedule to better fit daily routine.`;
+    cls = 'warn';
+  } else {
+    msg = `📈 Adherence: ${adherence}% | On-time: ${punctPct}% | Best streak: ${maxStreak} doses. ${emerg > 0 ? `⚠️ ${emerg} emergency alert(s) recorded.` : ''}`;
+    cls = adherence >= 80 ? 'good' : 'warn';
+  }
+
+  const el = id('an-insight');
+  el.textContent = msg;
+  el.className   = 'insight ' + cls;
+}
+
+// ── AUTO-INIT (runs after all functions are defined) ──────
+
+// ── INIT — runs last, after all functions defined ─────
+// ── RUN INIT after all functions defined ─────────────────
+(function init() {
+  if (cfg.host) fill('c0', cfg.host);
+  if (cfg.apiKey) fill('c1', cfg.apiKey);
+  if (cfg.secret) fill('c2', cfg.secret);
+  if (cfg.device) fill('c3', cfg.device);
+  setRoleUI(role);
+
+  if (cfg.host && cfg.apiKey && cfg.secret) {
+    initFB();
+    show('s1'); hide('s0');
+  }
+})();
+
+</script>
+</body>
+</html>
+</html>
