@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git init *)",
+      "Bash(git add *)",
+      "Bash(git commit -m ' *)",
+      "Bash(git checkout *)",
+      "Bash(dir *.dart /b)",
+      "Bash(flutter create *)",
+      "Bash(New-Item -ItemType Directory -Force C:/smart_medical/lib/models)",
+      "Bash(Out-Null)",
+      "Bash(New-Item -ItemType Directory -Force C:/smart_medical/lib/services)",
+      "Bash(New-Item -ItemType Directory -Force C:/smart_medical/lib/widgets)",
+      "Bash(New-Item -ItemType Directory -Force C:/smart_medical/lib/screens)",
+      "Bash(mv main.dart              lib/main.dart)",
+      "Bash(mv config.dart            lib/config.dart)",
+      "Bash(mv theme.dart             lib/theme.dart)",
+      "Bash(mv theme_controller.dart  lib/theme_controller.dart)",
+      "Bash(mv models.dart            lib/models/models.dart)",
+      "Bash(flutter pub *)",
+      "Bash(flutter analyze *)",
+      "Bash(sed -n '255,275p')",
+      "Bash(sed -n '258,264p' C:/smart_medical/lib/screens/onboarding_screen.dart)",
+      "Bash(sed -n '311,317p' C:/smart_medical/lib/screens/onboarding_screen.dart)",
+      "Bash(sed -n '372,378p' C:/smart_medical/lib/screens/onboarding_screen.dart)"
+    ]
+  }
+}

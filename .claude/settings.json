@@ -1,0 +1,22 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(sed -n '215,222p' C:/smart_medical/lib/widgets/widgets.dart)",
+      "Bash(sed -n '193,218p' C:/smart_medical/lib/screens/home_screen.dart)",
+      "PowerShell(dart pub global activate flutterfire_cli 2>&1)",
+      "PowerShell(cd C:\\\\smart_medical; $env:PATH += \";$env:LOCALAPPDATA\\\\Pub\\\\Cache\\\\bin\"; flutterfire configure --project=smart-medicine-dispenser-a1d81 --platforms=android --yes 2>&1)",
+      "PowerShell($env:PATH += \";$env:LOCALAPPDATA\\\\Pub\\\\Cache\\\\bin\"; firebase projects:list 2>&1)",
+      "PowerShell(cd C:\\\\smart_medical; $env:PATH += \";$env:LOCALAPPDATA\\\\Pub\\\\Cache\\\\bin\"; flutterfire configure --project=smart-medicine-box-4fc2d --platforms=android --yes 2>&1)",
+      "PowerShell(New-Item -ItemType Directory -Path \"C:\\\\smart_medical\\\\classifier\\\\figures\" -Force)",
+      "PowerShell(cd C:\\\\smart_medical\\\\classifier; $env:PYTHONIOENCODING='utf-8'; .\\\\venv\\\\Scripts\\\\python.exe train_model.py 2>&1)",
+      "PowerShell(cd C:\\\\smart_medical\\\\classifier; Get-Item model.pkl, model_meta.json | Select-Object Name, @{N='KB';E={[math]::Round\\($_.Length/1KB,1\\)}}; Write-Host \"\"; Get-Content model_meta.json)",
+      "PowerShell(cd C:\\\\smart_medical\\\\classifier; $env:PYTHONIOENCODING='utf-8'; .\\\\venv\\\\Scripts\\\\python.exe evaluate.py 2>&1)",
+      "PowerShell(cd C:\\\\smart_medical\\\\classifier; Get-ChildItem figures\\\\ | Select-Object Name, @{N='KB';E={[math]::Round\\($_.Length/1KB,1\\)}} | Format-Table -AutoSize)",
+      "PowerShell(Start-Sleep -Seconds 4; try { $r = Invoke-WebRequest -Uri \"http://localhost:8501\" -TimeoutSec 5 -UseBasicParsing; \"HTTP $\\($r.StatusCode\\) — app is running\" } catch { \"Not yet ready: $_\" })",
+      "PowerShell(cd c:\\\\smart_medical\\\\classifier; $env:PYTHONIOENCODING='utf-8'; python predict_and_push.py --mock at_risk 2>&1)",
+      "PowerShell(Rename-Item \"c:\\\\smart_medical\\\\assets\\\\logo.png.png\" \"logo.png\")",
+      "PowerShell(flutter pub cache repair 2>&1)",
+      "PowerShell(Rename-Item \"c:\\\\smart_medical\\\\assets\\\\logo2.png.jpeg\" \"logo2.png\")"
+    ]
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "data_note": "SYNTHETIC \u2014 not clinically validated",
+  "test_set_size": 177,
+  "balanced_accuracy": 0.9694,
+  "per_class": {
+    "good": {
+      "precision": 0.988,
+      "recall": 0.988,
+      "f1-score": 0.988,
+      "support": 83.0
+    },
+    "needs_attention": {
+      "precision": 0.9672,
+      "recall": 0.9516,
+      "f1-score": 0.9593,
+      "support": 62.0
+    },
+    "at_risk": {
+      "precision": 0.9394,
+      "recall": 0.9688,
+      "f1-score": 0.9538,
+      "support": 32.0
+    }
+  },
+  "macro_avg": {
+    "precision": 0.9649,
+    "recall": 0.9694,
+    "f1-score": 0.967
+  },
+  "primary_metric": {
+    "name": "at_risk recall",
+    "value": 0.9688,
+    "target": 0.8,
+    "met": true
+  },
+  "cross_validation": {
+    "folds": 5,
+    "f1_macro": {
+      "mean": 0.9492,
+      "std": 0.0186
+    },
+    "balanced_accuracy": {
+      "mean": 0.9506,
+      "std": 0.014
+    }
+  },
+  "feature_importance_ranking": [
+    "priority_weighted_miss_score",
+    "missed_count",
+    "adherence_rate",
+    "timing_consistency",
+    "on_time_rate",
+    "skipped_count",
+    "recent_trend"
+  ],
+  "figures_saved": [
+    "confusion_matrix.png",
+    "per_class_metrics.png",
+    "feature_importance.png",
+    "cv_scores.png",
+    "roc_curves.png",
+    "calibration_plot.png"
+  ]
+}

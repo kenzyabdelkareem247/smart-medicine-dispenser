@@ -1,0 +1,32 @@
+{
+  "model_type": "RandomForestClassifier",
+  "data": "synthetic (mock_patients.csv)",
+  "n_train": null,
+  "features": [
+    "adherence_rate",
+    "missed_count",
+    "on_time_rate",
+    "skipped_count",
+    "priority_weighted_miss_score",
+    "timing_consistency",
+    "recent_trend"
+  ],
+  "label_map": {
+    "good": 0,
+    "needs_attention": 1,
+    "at_risk": 2
+  },
+  "class_weight": "balanced",
+  "best_params": {
+    "max_depth": null,
+    "max_features": "sqrt",
+    "min_samples_leaf": 4,
+    "n_estimators": 200
+  },
+  "cv_f1_macro": 0.9436,
+  "test_balanced_acc": 0.9694,
+  "test_at_risk_recall": 0.9688,
+  "primary_metric_met": true,
+  "seed": 42,
+  "note": "Trained on SYNTHETIC data. Not clinically validated. For demonstration purposes only."
+}

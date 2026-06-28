@@ -22,13 +22,23 @@ dependencies:
   flutter_animate: ^4.5.0
 
   # Utils
+  http: ^1.2.1
   intl: ^0.19.0
   shared_preferences: ^2.2.3
+  flutter_local_notifications: ^17.0.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^4.0.0
+  flutter_launcher_icons: ^0.14.3
+
+flutter_launcher_icons:
+  image_path: "assets/logo2.png"
+  android: true
+  ios: true
+  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_foreground: "assets/logo2.png"
 
 flutter:
   uses-material-design: true
